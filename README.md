@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Introdução
+## Introdução
 
 Este trabalho analisa o código Java legado `ProcessadorPedidos`, que soma os preços de um pedido, aplica desconto para clientes VIP e adiciona um acréscimo conforme a forma de pagamento (PIX, CRÉDITO à vista ou parcelado).
 
@@ -18,49 +18,11 @@ O trabalho percorre as seguintes etapas:
 3. Execução de testes sobre o original (que evidenciam as falhas do legado).
 4. Criação de uma versão revisada e comparação entre as duas versões.
 
-Os dois métodos interagem da seguinte forma: `processar` calcula o subtotal, aplica o desconto VIP e chama `calcularAcrescimo(pagamento, subtotal, parcelas)`. O total é a soma dos dois valores. Qualquer exceção lançada por `calcularAcrescimo` (por exemplo, `pagamento == null`) se propaga para dentro de `processar`. É por isso que existe a aresta excepcional 9→12 no grafo de `processar`.
 
-### Estrutura do repositório
 
-```
-atividade-caixa-branca/
-├── original/ProcessadorPedidos.java    # código-base sem alterações
-├── revisado/ProcessadorPedidos.java    # código revisado
-├── testes/                             # TestesOriginal.java e TestesRevisado.java
-├── diagramas/                          # PNG e .drawio dos dois grafos
-├── evidencias/                         # saídas e capturas dos testes
-├── PLANO_DE_TESTE.xlsx                 # aba CAIXA BRANCO (ESTÁTICO)
-└── README.md
-```
+## Análise estática
 
----
-
-## 2. Instruções de execução
-
-Requisito: JDK 8 ou superior. Os comandos abaixo foram executados no PowerShell, na raiz do repositório.
-
-**Versão original e seus testes:**
-
-```powershell
-javac -d out\original original\ProcessadorPedidos.java testes\TestesOriginal.java
-java -cp out\original TestesOriginal
-```
-
-**Versão revisada e seus testes:**
-
-```powershell
-javac -d out\revisado revisado\ProcessadorPedidos.java testes\TestesRevisado.java
-java -cp out\revisado TestesRevisado
-```
-
-As saídas foram salvas em `evidencias/saida_original.txt` e `evidencias/saida_revisado.txt`.
-
----
-
-## 3. Análise estática
-
-A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xlsx), aba **CAIXA BRANCO (ESTÁTICO)**, com 18 ocorrências. Os achados mais graves são:
-
+A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xlsx), aba **CAIXA BRANCO (ESTÁTICO)**
 | Local | Ocorrência | Severidade | Consequência |
 |---|---|---|---|
 | `processar`, `catch (RuntimeException e)` | Bloco `catch` vazio engole qualquer erro | Crítica | Falhas ocultas; o chamador não sabe o que aconteceu (T13, T14) |
@@ -79,14 +41,13 @@ A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xls
 
 ---
 
-## 4. Grafos de fluxo de controle
+## Grafos de fluxo de controle
 
 ### 4.1 Convenções adotadas
 
 - Cada nó representa um comando ou bloco de comandos sequenciais, ou uma decisão explícita.
 - O nó 1 é a entrada. O nó de saída é o último de cada grafo.
 - Rótulos **V** e **F** indicam o resultado de cada decisão.
-- `break` e `return` foram contabilizados na topologia: todo `break` leva ao `return` seguinte, e todo `return` leva ao nó de saída.
 - Arestas **tracejadas em vermelho** representam fluxos excepcionais.
 - O grafo foi desenhado sobre o **código original**, antes das correções.
 
@@ -147,7 +108,7 @@ A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xls
 
 ---
 
-## 5. Cálculo de V(G)
+## Cálculo de V(G)
 
 Fórmula: **V(G) = E − N + 2P**, com P = 1 (cada método tem um único componente conexo).
 
@@ -196,7 +157,7 @@ Fórmula: **V(G) = E − N + 2P**, com P = 1 (cada método tem um único compone
 
 ---
 
-## 7. Matriz de casos de teste e resultados
+## Matriz de casos de teste e resultados
 
 Os mesmos 16 casos (T01 a T16) foram aplicados às duas versões. A única mudança de expectativa é o **T04** na versão revisada (a forma desconhecida passou a ser rejeitada; ver seção 8). Todos os testes partem de uma instância nova de `ProcessadorPedidos` (pré-condição: estado inicial, `ultimoTotal = 0`), exceto o T16.
 
@@ -244,21 +205,11 @@ Os mesmos 16 casos (T01 a T16) foram aplicados às duas versões. A única mudan
 | T15 | total = 108.0 | total=108.00, ultimoTotal=108.00 | PASSOU |
 | T16 | IllegalArgumentException e `ultimoTotal = 100` | IllegalArgumentException, ultimoTotal=100.0 | PASSOU |
 
-**Resumo — revisado:** _PREENCHER (ex.: "16 passaram, 0 falharam")_.
 **Evidência (revisado):** `evidencias/saida_revisado.txt` e captura de tela correspondente.
 
-### 7.1 Condições difíceis de induzir e test doubles
+## Correções implementadas e comparação antes/depois
 
-Neste código não há banco de dados, arquivo, relógio nem rede. Os desvios excepcionais dependem apenas de `null` em `precos` e `pagamento`, que são fáceis de induzir (T13, T14, T07).
-
-- **P6** não pode ser induzido, porque é infactível (seção 6).
-- Se os preços ou a forma de pagamento viessem de uma fonte externa (repositório, serviço), as falhas de leitura seriam simuladas com um **stub** ou **mock** (por exemplo, Mockito) que lançasse exceção, e a classe receberia essa dependência por injeção.
-
----
-
-## 8. Correções implementadas e comparação antes/depois
-
-### 8.1 Correções
+### Correções
 
 | Problema do original | Correção na versão revisada |
 |---|---|
@@ -273,11 +224,10 @@ Neste código não há banco de dados, arquivo, relógio nem rede. Os desvios ex
 | Estado alterado antes de validar tudo | `ultimoTotal` só é atribuído no final, depois de todas as validações. |
 | Números mágicos (0.08, 0.03, 0.90, 100) | Constantes nomeadas. |
 | `total >= 0` (código morto) | Verificação removida. |
-| Sem documentação | Javadoc em todos os métodos. |
 
 **Mudança de assinatura:** `processar` retornava `boolean` e agora retorna `BigDecimal`. `calcularAcrescimo` passou a receber e retornar `BigDecimal`. Por isso o `TestesRevisado` usa `BigDecimal` nas chamadas.
 
-### 8.2 Comparação
+###Comparação
 
 | Critério | Original | Revisado |
 |---|---|---|
@@ -298,7 +248,7 @@ O aumento é esperado e permitido: as validações adicionam caminhos, mas cada 
 
 ---
 
-## 9. Limitações
+## Limitações
 
 - Os testes são um programa de testes repetível escrito à mão, sem JUnit.
 - Os testes comparam números com tolerância de 0,001, e os valores usados são todos inteiros, o que não exercita casos de arredondamento com centavos.
@@ -310,7 +260,8 @@ O aumento é esperado e permitido: as validações adicionam caminhos, mas cada 
 
 ---
 
-## 10. Conclusão
+## 
+Conclusão
 
 A análise do código original mostrou falhas sérias: um `catch` vazio, um estado (`aprovado`) que nunca é reiniciado, ausência de validação de entrada e uso de `double` para dinheiro. Oito dos dezesseis testes falharam no original, o que confirma tecnicamente esses problemas.
 
