@@ -1,19 +1,15 @@
-/**
- * Programa de testes repetivel para a versao ORIGINAL de ProcessadorPedidos.
- * O resultado "esperado" vem da regra de negocio (o que DEVERIA acontecer),
- * e nao do que o codigo legado faz hoje. Por isso alguns testes devem FALHAR.
- */
+
 public class TestesOriginal {
 
     static int passou = 0;
     static int falhou = 0;
 
-    /** Uma acao que pode lancar excecao (usada nos testes de erro). */
+
     interface Acao {
         Object executar() throws Exception;
     }
 
-    /** Imprime uma linha de resultado e atualiza os contadores. */
+
     static void registrar(String id, String descricao, String esperado,
                           String observado, boolean ok) {
         System.out.println(id + " | " + descricao
