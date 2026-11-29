@@ -43,7 +43,7 @@ A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xls
 
 ## Grafos de fluxo de controle
 
-### 4.1 Convenções adotadas
+### Convenções adotadas
 
 - Cada nó representa um comando ou bloco de comandos sequenciais, ou uma decisão explícita.
 - O nó 1 é a entrada. O nó de saída é o último de cada grafo.
@@ -51,7 +51,7 @@ A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xls
 - Arestas **tracejadas em vermelho** representam fluxos excepcionais.
 - O grafo foi desenhado sobre o **código original**, antes das correções.
 
-### 4.2 Grafo de `calcularAcrescimo`
+### Grafo de `calcularAcrescimo`
 
 ![Grafo calcularAcrescimo](diagramas/grafo_calcularAcrescimo.png)
 
@@ -72,7 +72,7 @@ A análise completa está na planilha [`PLANO_DE_TESTE.xlsx`](PLANO_DE_TESTE.xls
 
 **Exceção não modelada:** `pagamento == null` lança `NullPointerException` na avaliação do `switch`. Essa aresta (1→8) **não foi desenhada** neste grafo. O comportamento é demonstrado pelo teste T07.
 
-### 4.3 Grafo de `processar`
+### Grafo de `processar`
 
 ![Grafo processar](diagramas/grafo_processar.png)
 
@@ -127,7 +127,7 @@ Fórmula: **V(G) = E − N + 2P**, com P = 1 (cada método tem um único compone
 
 ---
 
-## 6. Caminhos básicos independentes
+## Caminhos básicos independentes
 
 ### `calcularAcrescimo` (4 caminhos)
 
