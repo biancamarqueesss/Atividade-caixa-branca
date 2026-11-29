@@ -1,4 +1,4 @@
-package original;
+
 public class ProcessadorPedidos {
     private double ultimoTotal = 0;
     private boolean aprovado = false;
